@@ -7,5 +7,5 @@ base=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 command -v ksvalidator >/dev/null
 command -v mkksiso >/dev/null
 ksvalidator -v RHEL9 "$base/../kickstart/rocky9.ks"
-mkksiso --ks "$base/../kickstart/rocky9.ks" "$1" "$3"
+mkksiso --add "$base" --ks "$base/../kickstart/rocky9.ks" "$1" "$3"
 sha256sum -- "$3"
