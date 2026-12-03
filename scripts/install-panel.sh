@@ -29,4 +29,4 @@ runuser -u pterodactyl -- composer install --no-dev --optimize-autoloader --no-i
 runuser -u pterodactyl -- php artisan key:generate --force
 runuser -u pterodactyl -- php artisan migrate --seed --force
 runuser -u pterodactyl -- php artisan p:user:make
- echo 'Panel application installed; configure TLS, PHP-FPM, Nginx and queue before exposure.'
+bash "$base/activate-panel.sh" "$4"
