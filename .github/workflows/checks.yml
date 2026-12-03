@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash tests/smoke.sh
+      - run: bash tests/iso.sh
       - run: bash scripts/install-wings.sh --plan
       - run: |
           set +e
