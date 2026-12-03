@@ -1,0 +1,23 @@
+name: ServerKit checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/smoke.sh
+      - run: bash scripts/install-wings.sh --plan
+      - run: |
+          set +e
+          bash scripts/install-wings.sh --invalid
+          test "$?" -eq 2
+  kickstart:
+    runs-on: ubuntu-latest
+    container: rockylinux:9
+    steps:
+      - uses: actions/checkout@v4
+      - run: dnf -y install pykickstart lorax
+      - run: ksvalidator -v RHEL9 kickstart/rocky9.ks
+      - run: command -v mkksiso
