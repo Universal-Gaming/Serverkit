@@ -17,3 +17,11 @@ openssh-server
 firewalld
 curl
 %end
+%post --nochroot --erroronfail
+set -eu
+src=/run/install/repo/scripts
+dst=/mnt/sysroot/opt/ugn-serverkit
+test -f "$src/wizard.sh"
+install -d -m 0755 "$dst"
+install -m 0644 "$src/"*.sh "$src/"*.py "$dst/"
+%end
