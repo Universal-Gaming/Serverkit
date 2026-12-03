@@ -1,0 +1,43 @@
+name: Build ServerKit ISO
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Rocky Linux 9 minor release (example 9.7)
+        required: true
+        type: string
+      sha256:
+        description: Independently verified official DVD SHA256
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: rockylinux:9
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - run: dnf -y install lorax pykickstart curl
+      - name: Download and build
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA256: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ $VERSION =~ ^9\.[0-9]+$ && $SHA256 =~ ^[a-fA-F0-9]{64}$ ]]
+          mkdir -p output
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' "https://download.rockylinux.org/pub/rocky/$VERSION/isos/x86_64/Rocky-$VERSION-x86_64-dvd.iso" -o /tmp/rocky.iso
+          bash scripts/build-iso.sh /tmp/rocky.iso "$SHA256" output/UGN-ServerKit.iso
+          (cd output && sha256sum UGN-ServerKit.iso > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UGN-ServerKit-ISO
+          path: output/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
